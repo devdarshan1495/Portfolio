@@ -40,6 +40,7 @@ export default function Footer() {
           <div>
             <Link
               href="/"
+              data-testid="footer-logo"
               className={`font-mono text-sm font-semibold tracking-wide ${textMain}`}
             >
               {siteConfig.firstName.toLowerCase()}
@@ -57,15 +58,17 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2 text-sm" role="list">
               {[
-                { href: "/about", label: "About" },
-                { href: "/projects", label: "Projects" },
-                { href: "/education", label: "Education" },
-                { href: "/certifications", label: "Certifications" },
-                { href: "/contact", label: "Contact" },
+                { href: "/about", label: "About", testId: "about" },
+                { href: "/projects", label: "Projects", testId: "projects" },
+                { href: "/education", label: "Education", testId: "education" },
+                { href: "/certifications", label: "Certifications", testId: "certifications" },
+                { href: "/contact", label: "Contact", testId: "contact" },
+                { href: "/admin", label: "Admin", testId: "admin" },
               ].map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    data-testid={`footer-link-${link.testId}`}
                     className={`${textLink} transition-colors`}
                   >
                     {link.label}
@@ -77,6 +80,7 @@ export default function Footer() {
                   href={siteConfig.resumePath}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-testid="footer-link-resume"
                   className={`${textLink} transition-colors`}
                 >
                   Resume

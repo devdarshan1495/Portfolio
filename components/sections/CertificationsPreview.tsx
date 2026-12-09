@@ -16,6 +16,7 @@ export default function CertificationsPreview() {
           </h2>
           <Link
             href="/certifications"
+            data-testid="certifications-view-all"
             className="text-sm text-charcoal/60 hover:text-charcoal transition-colors group"
           >
             View all certifications

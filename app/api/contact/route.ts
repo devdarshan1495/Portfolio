@@ -1,55 +1,72 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { createMessage } from "@/lib/db";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request) {
-  const resend = new Resend(process.env.RESEND_API_KEY);
+  let body: Record<string, unknown>;
   try {
-    const body = await request.json();
-    const { name, email, subject, message } = body;
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  }
 
-    if (!name || !email || !subject || !message) {
-      return NextResponse.json(
-        { error: "All fields are required" },
-        { status: 400 }
-      );
-    }
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const email = typeof body.email === "string" ? body.email.trim() : "";
+  const subject = typeof body.subject === "string" ? body.subject.trim() : "";
+  const message = typeof body.message === "string" ? body.message.trim() : "";
 
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { error: "Invalid email address" },
-        { status: 400 }
-      );
-    }
+  if (!name || !email || !subject || !message) {
+    return NextResponse.json(
+      { error: "All fields are required" },
+      { status: 400 }
+    );
+  }
 
-    const { error } = await resend.emails.send({
-      from: "Portfolio Contact <onboarding@resend.dev>",
-      to: "saradevdarshan2020@gmail.com",
-      replyTo: email,
-      subject: `New Portfolio Message: ${subject}`,
-      html: `
-        <h3>New message from your portfolio</h3>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Subject:</strong> ${subject}</p>
-        <br/>
-        <p><strong>Message:</strong></p>
-        <p>${message.replace(/\n/g, '<br/>')}</p>
-      `,
-    });
+  if (!EMAIL_REGEX.test(email)) {
+    return NextResponse.json(
+      { error: "Invalid email address" },
+      { status: 400 }
+    );
+  }
 
-    if (error) {
-      console.error("Resend error:", error);
-      return NextResponse.json(
-        { error: "Failed to send email" },
-        { status: 500 }
-      );
+  try {
+    const saved = await createMessage({ name, email, subject, message });
+
+    if (process.env.RESEND_API_KEY && process.env.SKIP_EMAIL !== "true") {
+      try {
+        const resend = new Resend(process.env.RESEND_API_KEY);
+        const { error } = await resend.emails.send({
+          from: "Portfolio Contact <onboarding@resend.dev>",
+          to: "saradevdarshan2020@gmail.com",
+          replyTo: email,
+          subject: `New Portfolio Message: ${subject}`,
+          html: `
+            <h3>New message from your portfolio</h3>
+            <p><strong>Name:</strong> ${name}</p>
+            <p><strong>Email:</strong> ${email}</p>
+            <p><strong>Subject:</strong> ${subject}</p>
+            <br/>
+            <p><strong>Message:</strong></p>
+            <p>${message.replace(/\n/g, "<br/>")}</p>
+          `,
+        });
+        if (error) {
+          console.warn("Resend warning (message saved to DB):", error);
+        }
+      } catch (emailErr) {
+        console.warn("Resend exception (message saved to DB):", emailErr);
+      }
     }
 
     return NextResponse.json(
-      { success: true, message: "Message received! I'll get back to you soon." },
-      { status: 200 }
+      {
+        success: true,
+        id: saved.id,
+        message: "Message received! I'll get back to you soon.",
+      },
+      { status: 201 }
     );
   } catch (error) {
     console.error("API error:", error);

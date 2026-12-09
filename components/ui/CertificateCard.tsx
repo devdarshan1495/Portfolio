@@ -40,6 +40,7 @@ export default function CertificateCard({ certification }: CertificateCardProps)
         {certification.credentialUrl && (
           <a
             href={certification.credentialUrl}
+            data-testid="certificate-credential-link"
             target="_blank"
             rel="noopener noreferrer"
             className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-charcoal/70 hover:text-charcoal transition-colors group/link"

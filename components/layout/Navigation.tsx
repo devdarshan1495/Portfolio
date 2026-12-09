@@ -6,13 +6,13 @@ import { useState } from "react";
 import { siteConfig } from "@/content/site";
 
 const navLinks = [
-  { href: "/", label: "Home", barColor: "bg-bar-home" },
-  { href: "/about", label: "About", barColor: "bg-bar-about" },
-  { href: "/projects", label: "Projects", barColor: "bg-bar-projects" },
-  { href: "/education", label: "Academics", barColor: "bg-bar-education" },
-  { href: "/certifications", label: "Certifications", barColor: "bg-bar-certifications" },
-  { href: "/blog", label: "Blog", barColor: "bg-bar-blog" },
-  { href: "/contact", label: "Contact", barColor: "bg-bar-contact" },
+  { href: "/", label: "Home", barColor: "bg-bar-home", testId: "home" },
+  { href: "/about", label: "About", barColor: "bg-bar-about", testId: "about" },
+  { href: "/projects", label: "Projects", barColor: "bg-bar-projects", testId: "projects" },
+  { href: "/education", label: "Academics", barColor: "bg-bar-education", testId: "academics" },
+  { href: "/certifications", label: "Certifications", barColor: "bg-bar-certifications", testId: "certifications" },
+  { href: "/blog", label: "Blog", barColor: "bg-bar-blog", testId: "blog" },
+  { href: "/contact", label: "Contact", barColor: "bg-bar-contact", testId: "contact" },
 ];
 
 export default function Navigation() {
@@ -33,6 +33,7 @@ export default function Navigation() {
         {/* Logo / Name */}
         <Link
           href="/"
+          data-testid="nav-logo"
           className="font-mono text-xl md:text-2xl font-bold tracking-wide text-charcoal hover:text-golden transition-colors"
           aria-label="Go to homepage"
         >
@@ -41,11 +42,12 @@ export default function Navigation() {
         </Link>
 
         {/* Desktop Nav */}
-        <ul className="hidden md:flex items-center gap-1" role="list">
+        <ul className="hidden md:flex items-center gap-1" role="list" data-testid="desktop-nav">
           {navLinks.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
+                data-testid={`nav-link-${link.testId}`}
                 className={`relative px-3 py-2 text-sm transition-colors ${
                   isActive(link.href)
                     ? "text-charcoal font-medium"
@@ -63,6 +65,8 @@ export default function Navigation() {
 
         {/* Mobile Menu Button */}
         <button
+          type="button"
+          data-testid="mobile-menu-button"
           className="md:hidden flex flex-col gap-1 p-2"
           onClick={() => setIsOpen(!isOpen)}
           aria-label={isOpen ? "Close menu" : "Open menu"}
@@ -88,12 +92,13 @@ export default function Navigation() {
 
       {/* Mobile Menu */}
       {isOpen && (
-        <div className="md:hidden border-t border-charcoal/10">
+        <div className="md:hidden border-t border-charcoal/10" data-testid="mobile-menu">
           <ul className="flex flex-col py-2 px-[var(--spacing-page)]" role="list">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
+                  data-testid={`mobile-nav-link-${link.testId}`}
                   onClick={() => setIsOpen(false)}
                   className={`block py-3 text-sm border-b border-charcoal/5 last:border-0 ${
                     isActive(link.href)

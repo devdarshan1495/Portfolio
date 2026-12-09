@@ -82,6 +82,7 @@ export default function BlogPage() {
               </p>
               <Link
                 href="/"
+                data-testid="blog-back-home"
                 className="mt-6 inline-flex items-center gap-1 text-sm text-charcoal/60 hover:text-charcoal transition-colors"
               >
                 ← Back home

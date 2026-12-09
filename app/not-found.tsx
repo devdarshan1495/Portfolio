@@ -30,6 +30,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/"
+          data-testid="not-found-back-home"
           className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-charcoal text-cream rounded hover:bg-charcoal/80 transition-colors"
         >
           ← Back Home

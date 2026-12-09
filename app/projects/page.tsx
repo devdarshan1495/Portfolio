@@ -63,6 +63,7 @@ export default function ProjectsPage() {
                 soon, or follow my{" "}
                 <a
                   href="https://github.com/devdarshan1495"
+                  data-testid="projects-empty-github"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-charcoal hover:underline"
@@ -73,6 +74,7 @@ export default function ProjectsPage() {
               </p>
               <Link
                 href="/"
+                data-testid="projects-back-home"
                 className="mt-6 inline-flex items-center gap-1 text-sm text-charcoal/60 hover:text-charcoal transition-colors"
               >
                 ← Back home

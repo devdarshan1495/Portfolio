@@ -11,6 +11,7 @@ export default function SocialLinks({ compact = false }: SocialLinksProps) {
         <a
           key={link.label}
           href={link.url}
+          data-testid={`social-link-${link.icon}`}
           target={link.icon === "email" ? undefined : "_blank"}
           rel={link.icon === "email" ? undefined : "noopener noreferrer"}
           className={`inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wide transition-all hover:opacity-80 hover:-translate-y-px ${

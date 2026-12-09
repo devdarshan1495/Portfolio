@@ -23,6 +23,7 @@ export default function ResumeElement() {
     <div ref={containerRef} className="relative inline-block">
       <a
         href={siteConfig.resumePath}
+        data-testid="resume-link"
         target="_blank"
         rel="noopener noreferrer"
         className="group inline-flex items-center gap-3 bg-white/40 rounded-lg px-6 py-4 hover:bg-white/60 transition-colors"

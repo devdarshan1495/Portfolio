@@ -10,6 +10,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
   return (
     <Link
       href={`/projects/${project.slug}`}
+      data-testid={`project-card-${project.slug}`}
       className="group block border-b border-charcoal/10 py-6 first:pt-0 last:border-0"
     >
       <div className="flex items-start justify-between gap-4">

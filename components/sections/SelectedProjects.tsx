@@ -35,6 +35,7 @@ export default function SelectedProjects() {
           </h2>
           <Link
             href="/projects"
+            data-testid="projects-view-all"
             className="text-sm text-charcoal/60 hover:text-charcoal transition-colors group"
           >
             View all

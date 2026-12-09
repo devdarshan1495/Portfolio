@@ -53,6 +53,7 @@ export default async function ProjectPage({
         <div className="mx-auto max-w-[var(--max-width-content)] px-[var(--spacing-page)] py-16 md:py-24">
           <Link
             href="/projects"
+            data-testid="project-back-link"
             className="inline-flex items-center gap-1 text-sm text-warm-grey hover:text-charcoal transition-colors mb-8"
           >
             ← Back to Projects
@@ -72,6 +73,7 @@ export default async function ProjectPage({
               {project.githubUrl && (
                 <a
                   href={project.githubUrl}
+                  data-testid="project-github-link"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border border-border hover:border-charcoal transition-colors"
@@ -82,6 +84,7 @@ export default async function ProjectPage({
               {project.liveUrl && (
                 <a
                   href={project.liveUrl}
+                  data-testid="project-live-link"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-charcoal text-cream hover:bg-sky transition-colors"
@@ -202,6 +205,7 @@ export default async function ProjectPage({
               {prevProject ? (
                 <Link
                   href={`/projects/${prevProject.slug}`}
+                  data-testid="project-prev-link"
                   className="group p-4 border border-border hover:border-sky transition-colors"
                 >
                   <span className="font-mono text-xs text-muted">
@@ -217,6 +221,7 @@ export default async function ProjectPage({
               {nextProject && (
                 <Link
                   href={`/projects/${nextProject.slug}`}
+                  data-testid="project-next-link"
                   className="group p-4 border border-border hover:border-sky transition-colors text-right"
                 >
                   <span className="font-mono text-xs text-muted">

@@ -126,6 +126,7 @@ export default function EducationPage() {
                   {achievement.linkedinUrl && (
                     <a
                       href={achievement.linkedinUrl}
+                      data-testid="achievement-linkedin-link"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-3 inline-flex items-center gap-1 text-sm text-charcoal/60 hover:text-charcoal transition-colors group"

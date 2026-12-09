@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { siteConfig } from "@/content/site";
 import SocialLinks from "@/components/ui/SocialLinks";
 import HeroHeading from "./HeroHeading";
@@ -26,9 +27,14 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Illustration — bigger, no panel */}
+          {/* Illustration — clickable Easter-egg link to admin portal */}
           <div className="order-1 md:order-2 flex justify-center md:justify-end">
-            <div className="relative w-80 h-56 md:w-[420px] md:h-[290px] lg:w-[480px] lg:h-[330px]">
+            <Link
+              href="/admin"
+              data-testid="hero-admin-link"
+              aria-label="Admin portal login"
+              className="relative block w-80 h-56 md:w-[420px] md:h-[290px] lg:w-[480px] lg:h-[330px] cursor-pointer transition-transform hover:scale-[1.02]"
+            >
               <Image
                 src="/images/illustrations/hero-dev.png"
                 alt="Pixel art illustration of Devdarshan waving with a laptop"
@@ -37,7 +43,7 @@ export default function Hero() {
                 priority
                 sizes="(max-width: 768px) 320px, (max-width: 1024px) 420px, 480px"
               />
-            </div>
+            </Link>
           </div>
         </div>
       </div>

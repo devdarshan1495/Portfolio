@@ -11,6 +11,7 @@ export default function AboutPreview() {
           </h2>
           <Link
             href="/about"
+            data-testid="about-read-more"
             className="text-sm text-charcoal/60 hover:text-charcoal transition-colors group"
           >
             Read more

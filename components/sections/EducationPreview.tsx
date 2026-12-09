@@ -14,6 +14,7 @@ export default function EducationPreview() {
           </h2>
           <Link
             href="/education"
+            data-testid="education-view-details"
             className="text-sm text-charcoal/60 hover:text-charcoal transition-colors group"
           >
             View details
