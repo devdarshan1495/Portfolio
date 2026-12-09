@@ -7,11 +7,13 @@ import type { ContactMessage } from "@/lib/db";
 interface AdminDashboardProps {
   initialMessages: ContactMessage[];
   username: string;
+  initialError?: string;
 }
 
 export default function AdminDashboard({
   initialMessages,
   username,
+  initialError,
 }: AdminDashboardProps) {
   const router = useRouter();
   const [messages, setMessages] = useState<ContactMessage[]>(initialMessages);
@@ -22,7 +24,7 @@ export default function AdminDashboard({
   const [statusMsg, setStatusMsg] = useState<{
     type: "success" | "error";
     text: string;
-  } | null>(null);
+  } | null>(initialError ? { type: "error", text: initialError } : null);
 
   const filteredMessages = useMemo(() => {
     const q = search.trim().toLowerCase();

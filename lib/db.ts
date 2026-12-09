@@ -1,4 +1,4 @@
-import { createClient, type Client } from "@libsql/client";
+import type { Client } from "@libsql/client";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -13,11 +13,17 @@ export interface ContactMessage {
 
 const DEFAULT_DB_URL = "file:./data/messages.db";
 
-let client: Client | null = null;
+let clientPromise: Promise<Client> | null = null;
 let schemaPromise: Promise<void> | null = null;
 
+function cleanEnv(value?: string): string | undefined {
+  if (!value) return undefined;
+  const cleaned = value.trim().replace(/^["']|["']$/g, "");
+  return cleaned || undefined;
+}
+
 function resolveDbUrl(): string {
-  return process.env.DATABASE_URL || DEFAULT_DB_URL;
+  return cleanEnv(process.env.DATABASE_URL) || DEFAULT_DB_URL;
 }
 
 function ensureLocalDir(url: string): void {
@@ -32,22 +38,36 @@ function ensureLocalDir(url: string): void {
   }
 }
 
-export function getDbClient(): Client {
-  if (!client) {
-    const url = resolveDbUrl();
-    ensureLocalDir(url);
-    client = createClient({
-      url,
-      authToken: process.env.DATABASE_AUTH_TOKEN || undefined,
+export async function getDbClient(): Promise<Client> {
+  if (!clientPromise) {
+    clientPromise = (async () => {
+      const url = resolveDbUrl();
+      const authToken = cleanEnv(process.env.DATABASE_AUTH_TOKEN);
+
+      if (
+        url.startsWith("libsql:") ||
+        url.startsWith("https:") ||
+        url.startsWith("http:")
+      ) {
+        const { createClient } = await import("@libsql/client/http");
+        return createClient({ url, authToken });
+      }
+
+      ensureLocalDir(url);
+      const { createClient } = await import("@libsql/client");
+      return createClient({ url, authToken });
+    })().catch((err) => {
+      clientPromise = null;
+      throw err;
     });
   }
-  return client;
+  return clientPromise;
 }
 
 async function ensureSchema(): Promise<void> {
   if (!schemaPromise) {
-    const db = getDbClient();
     schemaPromise = (async () => {
+      const db = await getDbClient();
       if (resolveDbUrl().startsWith("file:")) {
         await db.execute("PRAGMA busy_timeout = 5000");
         await db.execute("PRAGMA journal_mode = WAL");
@@ -77,7 +97,7 @@ export async function createMessage(input: {
   message: string;
 }): Promise<ContactMessage> {
   await ensureSchema();
-  const db = getDbClient();
+  const db = await getDbClient();
   const res = await db.execute({
     sql: `INSERT INTO messages (name, email, subject, message)
           VALUES (?, ?, ?, ?)
@@ -97,7 +117,7 @@ export async function createMessage(input: {
 
 export async function listMessages(query?: string): Promise<ContactMessage[]> {
   await ensureSchema();
-  const db = getDbClient();
+  const db = await getDbClient();
   const trimmed = query?.trim();
   const res = trimmed
     ? await db.execute({
@@ -125,7 +145,7 @@ export async function listMessages(query?: string): Promise<ContactMessage[]> {
 
 export async function deleteMessageById(id: number): Promise<boolean> {
   await ensureSchema();
-  const db = getDbClient();
+  const db = await getDbClient();
   const res = await db.execute({
     sql: "DELETE FROM messages WHERE id = ?",
     args: [id],

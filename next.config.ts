@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["@libsql/client", "libsql"],
+
   // Security headers
   async headers() {
     return [
