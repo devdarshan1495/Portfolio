@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/auth-server";
-import { listMessages, type ContactMessage } from "@/lib/db";
+import { getDbDiagnostics, listMessages, type ContactMessage } from "@/lib/db";
 import AdminDashboard from "@/components/admin/AdminDashboard";
 
 export const metadata: Metadata = {
@@ -25,9 +25,11 @@ export default async function AdminPage() {
   } catch (error) {
     console.error("AdminPage DB error:", error);
     const detail = error instanceof Error ? error.message : "Unknown database error";
-    const hasDbUrl = Boolean(process.env.DATABASE_URL?.trim());
-    const hasDbToken = Boolean(process.env.DATABASE_AUTH_TOKEN?.trim());
-    initialError = `Database error (DATABASE_URL=${hasDbUrl ? "set" : "missing"}, DATABASE_AUTH_TOKEN=${hasDbToken ? "set" : "missing"}): ${detail}`;
+    const cause =
+      error instanceof Error && error.cause instanceof Error
+        ? ` | cause: ${error.cause.message}`
+        : "";
+    initialError = `Database error (${getDbDiagnostics()}): ${detail}${cause}`;
   }
 
   return (

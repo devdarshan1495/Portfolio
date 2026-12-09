@@ -18,12 +18,46 @@ let schemaPromise: Promise<void> | null = null;
 
 function cleanEnv(value?: string): string | undefined {
   if (!value) return undefined;
-  const cleaned = value.trim().replace(/^["']|["']$/g, "");
+  const cleaned = value.trim().replace(/^["']|["']$/g, "").trim();
   return cleaned || undefined;
+}
+
+function cleanAuthToken(value?: string): string | undefined {
+  const cleaned = cleanEnv(value);
+  if (!cleaned) return undefined;
+  return cleaned.replace(/^Bearer\s+/i, "").replace(/\s+/g, "");
 }
 
 function resolveDbUrl(): string {
   return cleanEnv(process.env.DATABASE_URL) || DEFAULT_DB_URL;
+}
+
+export function getDbDiagnostics(): string {
+  const rawUrl = process.env.DATABASE_URL;
+  const rawToken = process.env.DATABASE_AUTH_TOKEN;
+  const url = cleanEnv(rawUrl);
+  const token = cleanAuthToken(rawToken);
+
+  let urlInfo = "missing(using-local-file)";
+  if (url) {
+    try {
+      const parsed = new URL(url);
+      urlInfo = `${parsed.protocol}//${parsed.host}`;
+    } catch {
+      urlInfo = `invalid-url(len=${url.length},prefix=${url.slice(0, 10)})`;
+    }
+  }
+
+  let tokenInfo = "missing";
+  if (token) {
+    const parts = token.split(".").length;
+    const isJwt = parts === 3 && token.startsWith("eyJ");
+    tokenInfo = isJwt
+      ? `jwt(parts=3,len=${token.length})`
+      : `non-jwt(parts=${parts},len=${token.length},prefix=${token.slice(0, 6)})`;
+  }
+
+  return `url=${urlInfo}, token=${tokenInfo}`;
 }
 
 function ensureLocalDir(url: string): void {
@@ -42,7 +76,7 @@ export async function getDbClient(): Promise<Client> {
   if (!clientPromise) {
     clientPromise = (async () => {
       const url = resolveDbUrl();
-      const authToken = cleanEnv(process.env.DATABASE_AUTH_TOKEN);
+      const authToken = cleanAuthToken(process.env.DATABASE_AUTH_TOKEN);
 
       if (
         url.startsWith("libsql:") ||
