@@ -8,7 +8,7 @@ export default function Hero() {
   return (
     <section aria-label="Introduction">
       <div className="mx-auto max-w-[var(--max-width-content)] px-[var(--spacing-page)] py-16 md:py-24">
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-10 md:gap-16 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-10 lg:gap-16 items-center">
           {/* Text Content */}
           <div className="order-2 md:order-1">
             <HeroHeading />
@@ -33,7 +33,7 @@ export default function Hero() {
               href="/admin"
               data-testid="hero-admin-link"
               aria-label="Admin portal login"
-              className="relative block w-80 h-56 md:w-[420px] md:h-[290px] lg:w-[480px] lg:h-[330px] cursor-pointer transition-transform hover:scale-[1.02]"
+              className="relative block w-80 h-56 md:w-[340px] md:h-[240px] lg:w-[480px] lg:h-[330px] cursor-pointer transition-transform hover:scale-[1.02]"
             >
               <Image
                 src="/images/illustrations/hero-dev.png"
